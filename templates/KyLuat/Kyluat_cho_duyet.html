@@ -1,0 +1,291 @@
+{% extends 'home.html' %}
+{% load static %}
+
+{% block page_background %}
+<style>
+    .card {
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        background-color: #fff;
+        margin-bottom: 16px;
+        padding: 16px;
+        margin-left: 100px;
+    }
+
+    .employee-avatar {
+        width: 50px;
+        height: 50px;
+        background-color: #0d6efd;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 20px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 500;
+        color: white;
+    }
+
+    .status-pending {
+        background-color: #ffc107;
+    }
+
+    .status-approved {
+        background-color: #28a745;
+    }
+
+    .status-rejected {
+        background-color: #6c757d;
+    }
+
+    .link-btn {
+        color: #0d6efd;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid #0d6efd;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 14px;
+        margin-left: 8px;
+    }
+
+    .page-title {
+        color: black;
+        font-weight: 700;
+        font-size: 28px;
+        margin-bottom: 24px;
+        text-align: center;
+        margin-left: 250px;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        text-decoration: none;
+        color: #6c757d;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 20px;
+        padding: 8px 16px;
+        font-size: 14px;
+        transition: all 0.2s;
+        margin-top: 16px;
+        margin-left: 100px;
+    }
+
+    .back-btn:hover {
+        background-color: #e9ecef;
+        color: #0d6efd;
+    }
+
+    .list-container {
+        flex: 2;
+        width: 100%;
+        margin-left:100px
+    }
+
+    .content-two-columns {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin: 0 auto;
+        max-width: 1000px;
+    }
+
+    .column-left, .column-right {
+        flex: 1;
+        min-width: 300px;
+        max-width: 450px;
+        padding: 8px;
+    }
+
+    .info-row {
+        display: flex;
+        margin-bottom: 16px;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .info-label {
+        color: #333;
+        font-weight: 600;
+        min-width: 150px;
+        font-size: 15px;
+    }
+
+    .filter-btn {
+        background-color: #0d6efd;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 500;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+        margin-left: 8px;
+    }
+
+    .filter-btn:hover {
+        background-color: #005cbf;
+    }
+
+    @media (max-width: 768px) {
+        .content-two-columns {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .column-left, .column-right {
+            min-width: 100%;
+            max-width: 100%;
+            padding: 4px;
+        }
+
+        .info-row {
+            flex-direction: column;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .info-label {
+            min-width: 100%;
+            margin-bottom: 4px;
+        }
+
+        .filter-btn {
+            width: 100%;
+            margin-bottom: 8px;
+            margin-left: 0;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .info-row {
+            margin-bottom: 10px;
+        }
+
+        .info-label {
+            font-size: 14px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <div class="mb-4">
+        <a href="{% url 'ky_luat_khen_thuong' %}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <h2 class="page-title">DANH SÁCH ĐƠN KỶ LUẬT CHỜ DUYỆT</h2>
+
+    <div class="list-container">
+        {% if ky_luat_list %}
+            {% for ky_luat in ky_luat_list %}
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div class="employee-avatar">
+                            {{ ky_luat.nhan_vien.ten_nv|slice:":1" }}
+                        </div>
+                        <div>
+                            <strong>{{ ky_luat.nhan_vien.ten_nv }}</strong><br>
+                            <span style="font-size: 14px;">Mã NV: {{ ky_luat.nhan_vien.user_id }}</span>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="{% url 'duyet_ky_luat' ky_luat.id %}" class="filter-btn">
+                            <i class="fas fa-eye me-2"></i>Xem & Xử lý
+                        </a>
+                    </div>
+                </div>
+
+                <div class="content-two-columns" style="margin-top: 16px;">
+                    <!-- Cột trái -->
+                    <div class="column-left">
+                        <div class="info-row">
+                            <span class="info-label">Ngày ra quyết định:</span>
+                            <span>{{ ky_luat.ngay_ra_quyet_dinh|default:"Chưa xác định" }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Ngày bắt đầu:</span>
+                            <span>{{ ky_luat.ngay_bat_dau }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Ngày kết thúc:</span>
+                            <span>{{ ky_luat.ngay_ket_thuc|default:"" }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Trạng thái:</span>
+                            <span class="status-badge status-pending">
+                                {{ ky_luat.get_trang_thai_display }}
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Minh chứng:</span>
+                            <span>
+                                {% if ky_luat.minh_chung_file %}
+                                    <a href="{{ ky_luat.minh_chung_file.url }}" target="_blank" class="link-btn">Xem liên kết</a>
+                                {% elif ky_luat.minh_chung_url %}
+                                    <a href="{{ ky_luat.minh_chung_url }}" target="_blank" class="link-btn">Xem liên kết</a>
+                                {% else %}
+                                    Không có
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Cột phải -->
+                    <div class="column-right">
+                        <div class="info-row">
+                            <span class="info-label">Mức độ:</span>
+                            <span>{{ ky_luat.get_muc_do_display }}</span>
+                        </div>
+                        {% if ky_luat.muc_do == 'PHAT_TIEN' and ky_luat.so_tien_phat %}
+                        <div class="info-row">
+                            <span class="info-label">Số tiền phạt:</span>
+                            <span>{{ ky_luat.so_tien_phat }} VNĐ</span>
+                        </div>
+                        {% endif %}
+                        <div class="info-row">
+                            <span class="info-label">Người tạo:</span>
+                            <span>{{ ky_luat.nguoi_tao_don.ten_nv }} ({{ ky_luat.nguoi_tao_don.chuc_vu|default:'N/A' }})</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Người duyệt:</span>
+                            <span>{{ ky_luat.nguoi_duyet_don.ten_nv|default:"Chưa duyệt" }} {% if ky_luat.nguoi_duyet_don %}({{ ky_luat.nguoi_duyet_don.chuc_vu|default:'N/A' }}){% endif %}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Lý do:</span>
+                            <span>{{ ky_luat.ly_do }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="text-center py-5 bg-light rounded" style="text-align: center;">
+                <p class="text-muted mb-0">Không có đơn kỷ luật nào đang chờ duyệt.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

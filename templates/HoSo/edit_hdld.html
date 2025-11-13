@@ -1,0 +1,167 @@
+{% extends "home.html" %}
+{% load static %}
+{% block page_background %}
+<div class="edit-hdld-page">
+<main class="hdld-content">
+    <div class="hdld-header-container">
+        <a href="{% url 'DanhSachNhanVien' %}" class="hdld-btn-back">
+            <i class="fas fa-arrow-left"></i> Quay lại
+        </a>
+        <h1 class="hdld-main-title">CHỈNH SỬA THÔNG TIN HỢP ĐỒNG LAO ĐỘNG</h1>
+    </div>
+    <div class="hdld-card">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="hdld-card-body">
+                <!-- Tabs styled like the screenshot -->
+                <div class="hdld-tab-container">
+                    <a href="{% url 'edit_ho_so' nhan_vien.id %}" class="hdld-tab-item">
+                        Thông tin cá nhân
+                    </a>
+                    <a href="{% url 'edit_hdld' nhan_vien.id %}" class="hdld-tab-item hdld-tab-active">
+                        Hợp đồng lao động
+                    </a>
+                </div>
+
+                <!-- Employee Information Card -->
+                <div class="hdld-employee-info-card">
+                    <div class="hdld-employee-info-grid">
+                        <div class="hdld-employee-info-item">
+                            <div class="hdld-employee-info-label">Họ và tên:</div>
+                            <div class="hdld-employee-info-value">{{ nhan_vien.ten_nv }}</div>
+                        </div>
+                        <div class="hdld-employee-info-item">
+                            <div class="hdld-employee-info-label">Vị trí làm việc:</div>
+                            <div class="hdld-employee-info-value">{{ nhan_vien.vi_tri_cong_viec }}</div>
+                        </div>
+                        <div class="hdld-employee-info-item">
+                            <div class="hdld-employee-info-label">Mã nhân viên:</div>
+                            <div class="hdld-employee-info-value">{{ nhan_vien.id }}</div>
+                        </div>
+                        <div class="hdld-employee-info-item">
+                            <div class="hdld-employee-info-label">Tổ (Phòng ban):</div>
+                            <div class="hdld-employee-info-value">{{ nhan_vien.to_phong_ban }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contract Information -->
+                <div class="hdld-form-section">
+                    <div class="hdld-section-header">
+                        <i class="fas fa-file-contract"></i>
+                        <span>THÔNG TIN HỢP ĐỒNG</span>
+                        <i class="fas fa-chevron-down hdld-section-chevron"></i>
+                    </div>
+                    <div class="hdld-section-content">
+                        <div class="hdld-form-grid">
+                            <div class="hdld-form-field">
+                                <label for="so_hop_dong">Số hợp đồng:</label>
+                                <input type="text" class="hdld-form-input" id="so_hop_dong" name="so_hop_dong" value="{{ hop_dong.so_hop_dong }}">
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="loai_hop_dong">Loại hợp đồng:</label>
+                                <input type="text" class="hdld-form-input" id="loai_hop_dong" name="loai_hop_dong" value="{{ hop_dong.loai_hop_dong }}">
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="thoi_han_hop_dong">Thời hạn HĐ:</label>
+                                <input type="text" class="hdld-form-input" id="thoi_han_hop_dong" name="thoi_han_hop_dong" value="{{ hop_dong.thoi_han_hop_dong }}">
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="luong">Lương:</label>
+                                <input type="text" class="hdld-form-input" id="luong" name="luong" value="{{ hop_dong.luong }}">
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="tu_ngay">Từ ngày:</label>
+                                <input type="date" class="hdld-form-input" id="tu_ngay" name="tu_ngay" value="{{ hop_dong.tu_ngay|date:'Y-m-d' }}">
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="den_ngay">Đến ngày:</label>
+                                <input type="date" class="hdld-form-input" id="den_ngay" name="den_ngay" value="{{ hop_dong.den_ngay|date:'Y-m-d' }}">
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="ngay_ky">Ngày ký:</label>
+                                <input type="date" class="hdld-form-input" id="ngay_ky" name="ngay_ky" value="{{ hop_dong.ngay_ky|date:'Y-m-d' }}">
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="trang_thai_hop_dong">Trạng thái HĐ:</label>
+                                <input type="text" class="hdld-form-input" id="trang_thai_hop_dong" name="trang_thai_hop_dong" value="{{ hop_dong.trang_thai_hop_dong }}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Allowance Information -->
+                <div class="hdld-form-section">
+                    <div class="hdld-section-header">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>PHỤ CẤP</span>
+                        <i class="fas fa-chevron-down hdld-section-chevron"></i>
+                    </div>
+                    <div class="hdld-section-content">
+                        <div class="hdld-checkbox-group">
+                            {% for phu_cap in danh_sach_phu_cap %}
+                            <div class="hdld-checkbox-item">
+                                <input type="checkbox"
+                                       id="phu_cap_{{ phu_cap.id }}"
+                                       name="phu_cap_ids"
+                                       value="{{ phu_cap.id }}"
+                                       {% if phu_cap.id in phu_cap_da_chon %}checked{% endif %}>
+                                <label for="phu_cap_{{ phu_cap.id }}">{{ phu_cap.ten_phu_cap }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hdld-card-footer">
+                <button type="submit" class="hdld-btn-save">
+                    <i class="fas fa-save"></i> Lưu
+                </button>
+                <a href="{% url 'QLXemHoSoHDLD' nhan_vien.id %}" class="hdld-btn-cancel">
+                    <i class="fas fa-times"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</main>
+</div>
+<link rel="stylesheet" href="{% static 'css/edit_hdld.css' %}">
+<script>
+    // Add toggle functionality for section headers
+    document.addEventListener('DOMContentLoaded', function() {
+        const sectionHeaders = document.querySelectorAll('.hdld-section-header');
+
+        sectionHeaders.forEach(header => {
+            header.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const content = this.nextElementSibling;
+
+                if (content.style.display === 'none' || content.style.display === '') {
+                    content.style.display = 'block';
+                } else {
+                    content.style.display = 'none';
+                }
+            });
+        });
+
+        // Show all sections by default
+        const allHeaders = document.querySelectorAll('.hdld-section-header');
+        const allContents = document.querySelectorAll('.hdld-section-content');
+
+        allHeaders.forEach((header, index) => {
+            header.classList.add('active');
+            if (allContents[index]) {
+                allContents[index].style.display = 'block';
+            }
+        });
+    });
+</script>
+{% endblock %}

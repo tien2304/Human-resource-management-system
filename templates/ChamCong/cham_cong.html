@@ -1,0 +1,175 @@
+{% extends "home.html" %}
+
+{% block page_background %}
+
+<div class="attendance-page">
+  {% load static %}
+  <div class="container">
+    <!-- Left Column: Attendance Calendar -->
+    <div class="calendar-column">
+      <div class="header-section">
+        <h2 class="header-title">Bảng chấm công</h2>
+        <div class="employee-badge">
+          <span class="employee-name">{{ nhan_vien_duoc_xem.ten_nv }}</span>
+        </div>
+      </div>
+
+      <div class="status-legend">
+        <div class="legend-item">
+          <span class="legend-dot on-time"></span>
+          <span>Đúng giờ</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot absent"></span>
+          <span>Vắng </span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot late"></span>
+          <span>Muộn</span>
+        </div>
+      </div>
+
+      <div class="calendar-wrapper">
+        {% for year_month, days in cham_cong_theo_thang %}
+          {% with year_month|slice:":4" as year %}
+          {% with year_month|slice:"5:" as month %}
+            <div id="thang_{{ year }}_{{ month }}" class="calendar-block">
+              <h3 class="calendar-title">
+                <span class="month">{{ month }}</span>
+                <span class="year">{{ year }}</span>
+              </h3>
+              <div class="calendar">
+                {% for day, record in days.items %}
+                  <div class="day-container {% if record.trang_thai == 0 %}dung_gio{% elif record.trang_thai == 1 %}nghi{% elif record.trang_thai == 2 %}muon{% endif %}">
+                    <div class="circle">{{ day }}</div>
+                    <div class="status-label">
+                      {% if record.trang_thai == 0 %}Đúng giờ{% elif record.trang_thai == 1 %}Vắng{% elif record.trang_thai == 2 %}Muộn{% endif %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endwith %}
+          {% endwith %}
+        {% empty %}
+          <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <p>No attendance data available.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Right Column: Filters -->
+    <div class="filter-column">
+      <div class="filter-card">
+        <h3 class="filter-title">Filter Records</h3>
+
+        <div class="filter-group">
+          <label for="month_select">Month</label>
+          <select id="month_select" class="filter-select">
+            <option value="">Select month</option>
+            {% for m in months %}
+              <option value="{{ m|stringformat:"02d" }}">{{ m|stringformat:"02d" }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="year_select">Year</label>
+          <select id="year_select" class="filter-select">
+            <option value="">Select year</option>
+            {% for y in years %}
+              <option value="{{ y }}">{{ y }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <button onclick="scrollToMonthYear()" class="filter-button">
+          <span class="button-icon"></span>
+          <span>Go to Month</span>
+        </button>
+      </div>
+
+      <div class="summary-card">
+        <h3 class="summary-title">Summary</h3>
+        <div class="summary-stats">
+          <div class="stat-item">
+            <div class="stat-value on-time">0</div>
+            <div class="stat-label">On Time</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value late">0</div>
+            <div class="stat-label">Late</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value absent">0</div>
+            <div class="stat-label">Absent</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Import CSS -->
+<link rel="stylesheet" href="{% static 'css/cham_cong.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- JS -->
+<script>
+  function scrollToMonthYear() {
+  const month = document.getElementById("month_select").value;
+  const year = document.getElementById("year_select").value;
+
+  if (!month || !year) {
+    alert("Please select both month and year.");
+    return;
+  }
+
+  const targetId = `thang_${year}_${month}`;
+  const target = document.getElementById(targetId);
+
+  if (target) {
+    target.scrollIntoView({ behavior: 'smooth' });
+    target.classList.add('highlight');
+    setTimeout(() => {
+      target.classList.remove('highlight');
+    }, 2000);
+
+    // Cập nhật lại thống kê theo tháng đã chọn
+    const onTimeElements = target.querySelectorAll('.dung_gio');
+    const lateElements = target.querySelectorAll('.muon');
+    const absentElements = target.querySelectorAll('.nghi');
+
+    document.querySelector('.summary-stats .on-time').textContent = onTimeElements.length;
+    document.querySelector('.summary-stats .late').textContent = lateElements.length;
+    document.querySelector('.summary-stats .absent').textContent = absentElements.length;
+  } else {
+    alert("No attendance record found for the selected time period.");
+
+    // Reset thống kê về 0
+    document.querySelector('.summary-stats .on-time').textContent = 0;
+    document.querySelector('.summary-stats .late').textContent = 0;
+    document.querySelector('.summary-stats .absent').textContent = 0;
+  }
+}
+document.addEventListener('DOMContentLoaded', function () {
+  const calendarBlocks = document.querySelectorAll('.calendar-block');
+
+  if (calendarBlocks.length === 0) return;
+
+  // Lấy tháng gần nhất (giả sử là block đầu tiên nếu đã được sắp theo thời gian giảm dần)
+  const latestBlock = calendarBlocks[0];
+
+  // Đếm số lượng theo class trong tháng gần nhất
+  const onTimeElements = latestBlock.querySelectorAll('.dung_gio');
+  const lateElements = latestBlock.querySelectorAll('.muon');
+  const absentElements = latestBlock.querySelectorAll('.nghi');
+
+  document.querySelector('.summary-stats .on-time').textContent = onTimeElements.length;
+  document.querySelector('.summary-stats .late').textContent = lateElements.length;
+  document.querySelector('.summary-stats .absent').textContent = absentElements.length;
+});
+</script>
+{% endblock %}

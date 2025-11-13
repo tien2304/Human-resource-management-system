@@ -1,0 +1,229 @@
+{% extends "home.html" %}
+{% load static %}
+
+{% block page_background %}
+<link rel="stylesheet" href="{% static 'css/themmoi_hdld.css' %}">
+<!-- Add Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<main class="hdld-content">
+    <div class="hdld-header-container">
+        <a href="{% url 'DanhSachNhanVien' %}" class="hdld-btn-back">
+            <i class="fas fa-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <h1 class="hdld-main-title">THÊM MỚI HỒ SƠ NHÂN VIÊN</h1>
+
+    <div class="hdld-card">
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="hdld-card-body">
+                <!-- Tabs styled like the screenshot -->
+                <div class="hdld-tab-container">
+                    <a href="{% url 'QLXemHoSo' nhan_vien_duoc_xem.id %}" class="hdld-tab-item">
+                        Thông tin cá nhân
+                    </a>
+                    <a href="{% url 'themmoi_hdld' nhan_vien_id=nhan_vien_duoc_xem.id %}" class="hdld-tab-item hdld-tab-active">
+                        Hợp đồng lao động
+                    </a>
+                </div>
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger" style="font-style: italic; font-size: 15px; color: red; margin-bottom: 15px">
+                        {% for error in form.non_field_errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <!-- Employee Information Card -->
+                <div class="hdld-employee-info-card">
+                    <div class="hdld-employee-info-grid">
+                        <div class="hdld-employee-info-item">
+                            <div class="hdld-employee-info-label">Họ và tên:</div>
+                            <div class="hdld-employee-info-value">{{ nhan_vien_duoc_xem.ten_nv }}</div>
+                        </div>
+                        <div class="hdld-employee-info-item">
+                            <div class="hdld-employee-info-label">Vị trí làm việc:</div>
+                            <div class="hdld-employee-info-value">{{ nhan_vien_duoc_xem.vi_tri_cong_viec }}</div>
+                        </div>
+                        <div class="hdld-employee-info-item">
+                            <div class="hdld-employee-info-label">Mã nhân viên:</div>
+                            <div class="hdld-employee-info-value">{{ nhan_vien_duoc_xem.id }}</div>
+                        </div>
+                        <div class="hdld-employee-info-item">
+                            <div class="hdld-employee-info-label">Tổ (Phòng ban):</div>
+                            <div class="hdld-employee-info-value">{{ nhan_vien_duoc_xem.to_phong_ban }}</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Contract Information -->
+                <div class="hdld-form-section">
+                    <div class="hdld-section-header">
+                        <i class="fas fa-file-contract"></i>
+                        <span>THÔNG TIN HỢP ĐỒNG</span>
+                        <i class="fas fa-chevron-down hdld-section-chevron"></i>
+                    </div>
+                    <div class="hdld-section-content">
+                        <div class="hdld-form-grid">
+                            <div class="hdld-form-field">
+                                <label for="so_hop_dong">Số hợp đồng:</label>
+                                <input type="text" class="hdld-form-input" id="so_hop_dong" name="so_hop_dong"
+                                       value="{{ form.data.so_hop_dong }}">
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="loai_hop_dong">Loại hợp đồng:</label>
+                                <select class="hdld-form-input" id="loai_hop_dong" name="loai_hop_dong">
+                                    <option value="Hợp đồng thử việc" {% if form.data.loai_hop_dong == 'Hợp đồng thử việc' %}selected{% endif %}>
+                                        Hợp đồng thử việc
+                                    </option>
+                                    <option value="Hợp đồng có thời hạn" {% if form.data.loai_hop_dong == 'Hợp đồng có thời hạn' %}selected{% endif %}>
+                                        Hợp đồng có thời hạn
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="thoi_han_hop_dong">Thời hạn HĐ (tháng):</label>
+                                <input type="number" class="hdld-form-input" id="thoi_han_hop_dong" name="thoi_han_hop_dong"
+                                       value="{{ form.data.thoi_han_hop_dong }}">
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="luong">Lương:</label>
+                                <input type="number" class="hdld-form-input" id="luong" name="luong" step="0.01"
+                                       value="{{ form.data.luong }}">
+                                {% if form.luong.errors %}
+                                  <div class="error">
+                                    {% for error in form.luong.errors %}
+                                      <p>{{ error }}</p>
+                                    {% endfor %}
+                                  </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="tu_ngay">Từ ngày:</label>
+                                <input type="date" class="hdld-form-input" id="tu_ngay" name="tu_ngay"
+                                       value="{{ form.data.tu_ngay }}">
+                                {% if form.tu_ngay.errors %}
+                                  <div class="error">
+                                    {% for error in form.tu_ngay.errors %}
+                                      <p>{{ error }}</p>
+                                    {% endfor %}
+                                  </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="den_ngay">Đến ngày:</label>
+                                <input type="date" class="hdld-form-input" id="den_ngay" name="den_ngay"
+                                       value="{{ form.data.den_ngay }}">
+                                {% if form.den_ngay.errors %}
+                                  <div class="error">
+                                    {% for error in form.den_ngay.errors %}
+                                      <p>{{ error }}</p>
+                                    {% endfor %}
+                                  </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="ngay_ky">Ngày ký:</label>
+                                <input type="date" class="hdld-form-input" id="ngay_ky" name="ngay_ky"
+                                       value="{{ form.data.ngay_ky }}">
+                            </div>
+
+                            <div class="hdld-form-field">
+                                <label for="trang_thai_hop_dong">Trạng thái HĐ:</label>
+                                <select class="hdld-form-input" id="trang_thai_hop_dong" name="trang_thai_hop_dong">
+                                    <option value="">-- Chọn trạng thái --</option>
+                                    <option value="Đang hiệu lực" {% if form.data.trang_thai_hop_dong == 'Đang hiệu lực' %}selected{% endif %}>Đang hiệu lực</option>
+                                    <option value="Sắp hết hạn" {% if form.data.trang_thai_hop_dong == 'Sắp hết hạn' %}selected{% endif %}>Sắp hết hạn</option>
+                                    <option value="Hết hiệu lực" {% if form.data.trang_thai_hop_dong == 'Hết hiệu lực' %}selected{% endif %}>Hết hiệu lực</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Allowance Information -->
+                <div class="hdld-form-section">
+                    <div class="hdld-section-header">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>PHỤ CẤP</span>
+                        <i class="fas fa-chevron-down hdld-section-chevron"></i>
+                    </div>
+                    <div class="hdld-section-content">
+                        <div class="hdld-form-grid">
+                            <div class="hdld-form-field">
+                                <label for="danh_sach_phu_cap">DS phụ cấp:</label>
+                                <div class="hdld-checkbox-group">
+                                    {% for phu_cap in danh_sach_phu_cap %}
+                                    <div class="hdld-checkbox-item">
+                                        <input type="checkbox"
+                                               id="phu_cap_{{ phu_cap.id }}"
+                                               name="phu_cap_ids"
+                                               value="{{ phu_cap.id }}"
+                                               {% if phu_cap.id in phu_cap_da_chon %}checked{% endif %}>
+                                        <label for="phu_cap_{{ phu_cap.id }}">{{ phu_cap.ten_phu_cap }}</label>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hdld-card-footer">
+                <button type="submit" class="hdld-btn-save">
+                    <i class="fas fa-save"></i> Lưu
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script>
+    // Add toggle functionality for section headers
+    document.addEventListener('DOMContentLoaded', function() {
+        const sectionHeaders = document.querySelectorAll('.hdld-section-header');
+
+        sectionHeaders.forEach(header => {
+            header.addEventListener('click', function() {
+                this.classList.toggle('active');
+                const content = this.nextElementSibling;
+
+                if (content.style.display === 'none' || content.style.display === '') {
+                    content.style.display = 'block';
+                } else {
+                    content.style.display = 'none';
+                }
+            });
+        });
+
+        // Show all sections by default
+        const allHeaders = document.querySelectorAll('.hdld-section-header');
+        const allContents = document.querySelectorAll('.hdld-section-content');
+
+        allHeaders.forEach((header, index) => {
+            header.classList.add('active');
+            if (allContents[index]) {
+                allContents[index].style.display = 'block';
+            }
+        });
+
+        // Tab functionality
+        const tabs = document.querySelectorAll('.hdld-tab-item');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => t.classList.remove('hdld-tab-active'));
+                this.classList.add('hdld-tab-active');
+            });
+        });
+    });
+</script>
+{% endblock %}

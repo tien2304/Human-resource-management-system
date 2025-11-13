@@ -1,0 +1,298 @@
+
+{% load static %}
+
+<style>
+    .card {
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        background-color: #fff;
+        margin-bottom: 16px;
+        padding: 16px;
+    }
+
+    .employee-avatar {
+        width: 50px;
+        height: 50px;
+        background-color: #0d6efd;
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 20px;
+    }
+
+    .info-row {
+        display: flex;
+        margin-bottom: 12px;
+    }
+
+    .info-label {
+        color: black;
+        font-weight: 700;
+        min-width: 140px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 500;
+        color: white;
+    }
+
+    .status-pending {
+        background-color: #dc3545;
+    }
+
+    .status-approved {
+        background-color: #28a745;
+    }
+
+    .status-rejected {
+        background-color: #6c757d;
+    }
+
+    .action-btn {
+        border-radius: 20px;
+        padding: 6px 16px;
+        font-weight: 500;
+        margin-left: 10px;
+    }
+
+    .btn-edit {
+        background-color: #ffc107;
+        border: none;
+        color: #212529;
+    }
+
+    .btn-delete {
+        background-color: #dc3545;
+        border: none;
+        color: white;
+    }
+
+    .link-btn {
+        color: #0d6efd;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid #0d6efd;
+        border-radius: 20px;
+        padding: 4px 12px;
+        font-size: 14px;
+    }
+
+    .page-title {
+        color: black;
+        font-weight: 700;
+        font-size: 28px;
+        margin-bottom: 24px;
+        text-align: center;
+    }
+
+    .content-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .list-container {
+        flex: 2;
+        min-width: 0;
+    }
+
+    .filter-container {
+        flex: 1;
+        min-width: 280px;
+    }
+
+    .filter-card {
+        border-radius: 8px;
+        border: none;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        padding: 20px;
+        margin-bottom: 16px;
+        background-color: #f8f9fa;
+    }
+
+    .filter-title {
+        color: black;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .form-select,
+    .form-label,
+    .form-control {
+        width: 100%;
+        padding: 10px;
+        margin-bottom: 12px;
+        font-size: 14px;
+    }
+
+    .filter-btn {
+        background-color: #0d6efd;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 10px;
+        font-weight: 500;
+        width: 100%;
+    }
+
+    .content-two-columns {
+        display: flex;
+        gap: 32px;
+        flex-wrap: wrap;
+    }
+
+    .column-left, .column-right {
+        flex: 1;
+        min-width: 280px;
+    }
+
+    .no-data-message {
+        display: none;
+    }
+</style>
+
+
+<div class="container py-4">
+    <h2 class="page-title">DANH SÁCH KỶ LUẬT</h2>
+
+    <div class="content-row">
+        <!-- Danh sách kỷ luật -->
+        <div class="list-container" id="ky-luat-nhan-vien-list">
+            {% if ky_luat_list %}
+                {% for ky_luat in ky_luat_list %}
+                <div class="card ky-luat-item" data-date="{{ ky_luat.ngay_bat_dau|date:'Y-m' }}" data-nhan-vien="{{ ky_luat.nhan_vien.id }}">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div class="employee-avatar">
+                                {{ ky_luat.nhan_vien.ten_nv|slice:":1" }}
+                            </div>
+                            <div>
+                                <strong>{{ ky_luat.nhan_vien.ten_nv }}</strong><br>
+                                <span style="font-size: 14px;">Mã NV: {{ ky_luat.nhan_vien.user_id }}</span>
+                            </div>
+                        </div>
+                        <div>
+                            {% if ky_luat.trang_thai == 'DANG_CHO_DUYET' %}
+                                <a href="{% url 'edit_ky_luat' ky_luat.id %}" class="btn action-btn btn-edit">Sửa</a>
+                                <form method="post" action="{% url 'xoa_ky_luat' ky_luat.id %}" style="display: inline;" onsubmit="return confirm('Bạn có chắc muốn xóa kỷ luật này?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn action-btn btn-delete">Xóa</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="content-two-columns" style="margin-top: 16px;">
+                        <!-- Cột trái -->
+                        <div class="column-left">
+                            <div class="info-row">
+                                <span class="info-label">Ngày ra quyết định:</span>
+                                <span>{{ ky_luat.ngay_ra_quyet_dinh|default:"Chưa xác định"|date:"d/m/Y" }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Ngày bắt đầu:</span>
+                                <span>{{ ky_luat.ngay_bat_dau|date:"d/m/Y" }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Ngày kết thúc:</span>
+                                <span>{{ ky_luat.ngay_ket_thuc|default:""|date:"d/m/Y" }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Trạng thái:</span>
+                                <span class="status-badge {% if ky_luat.trang_thai == 'DA_DUYET' %}status-approved{% elif ky_luat.trang_thai == 'DANG_CHO_DUYET' %}status-pending{% else %}status-rejected{% endif %}">
+                                    {{ ky_luat.get_trang_thai_display }}
+                                </span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Minh chứng:</span>
+                                <span>
+                                    {% if ky_luat.minh_chung_file %}
+                                        <a href="{{ ky_luat.minh_chung_file.url }}" target="_blank" class="link-btn">Xem liên kết</a>
+                                    {% elif ky_luat.minh_chung_url %}
+                                        <a href="{{ ky_luat.minh_chung_url }}" target="_blank" class="link-btn">Xem liên kết</a>
+                                    {% else %}
+                                        Không có
+                                    {% endif %}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Cột phải -->
+                        <div class="column-right">
+                            <div class="info-row">
+                                <span class="info-label">Mức độ:</span>
+                                <span>{{ ky_luat.get_muc_do_display|default:"Kỷ luật 3 tháng" }}</span>
+                            </div>
+                            {% if ky_luat.muc_do == 'PHAT_TIEN' %}
+                            <div class="info-row">
+                                <span class="info-label">Số tiền phạt:</span>
+                                <span class="so-tien-phat">{% if ky_luat.so_tien_phat %}{{ ky_luat.so_tien_phat }}{% else %}Chưa xác định{% endif %} VNĐ</span>
+                            </div>
+                            {% endif %}
+                            <div class="info-row">
+                                <span class="info-label">Người tạo:</span>
+                                <span>{{ ky_luat.nguoi_tao_don.ten_nv|default:"N/A" }} ({{ ky_luat.nguoi_tao_don.chuc_vu|default:"N/A" }})</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Người duyệt:</span>
+                                <span>{{ ky_luat.nguoi_duyet_don.ten_nv|default:"Chưa duyệt" }} {% if ky_luat.nguoi_duyet_don %}({{ ky_luat.nguoi_duyet_don.chuc_vu|default:"N/A" }}){% endif %}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Lý do:</span>
+                                <span>{{ ky_luat.ly_do|default:"N/A" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-data-message text-center py-5 bg-light rounded">
+                    <p class="text-muted mb-0">Không có dữ liệu kỷ luật.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Bộ lọc -->
+        <div class="filter-container">
+            <div class="filter-card">
+                <h5 class="filter-title">LỌC KỶ LUẬT</h5>
+                <form id="ky-luat-nhan-vien-filter">
+                    <label for="nhan_vien_ky_luat" class="form-label">Nhân viên</label>
+                    <select id="nhan_vien_ky_luat" name="nhan_vien" class="form-select">
+                        <option value="">Chọn nhân viên</option>
+                        {% for nv in nhan_vien_list %}
+                            <option value="{{ nv.id }}">{{ nv.ten_nv }} ({{ nv.user_id }})</option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="thang_ky_luat_nhan_vien" class="form-label">Tháng</label>
+                    <select id="thang_ky_luat_nhan_vien" name="thang" class="form-select">
+                        <option value="">Chọn tháng</option>
+                        {% for thang in thang_list %}
+                        <option value="{{ thang }}">{{ thang }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <label for="nam_ky_luat_nhan_vien" class="form-label">Năm</label>
+                    <select id="nam_ky_luat_nhan_vien" name="nam" class="form-select">
+                        <option value="">Chọn năm</option>
+                        {% for nam in nam_list %}
+                        <option value="{{ nam }}">{{ nam }}</option>
+                        {% endfor %}
+                    </select>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,198 @@
+{% extends "home.html" %}
+{% load static %}
+{% block page_background %}
+<div class="profile-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h1 class="page-title">THÔNG TIN HỒ SƠ CHI TIẾT</h1>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="tab-navigation">
+    <a href="{% url 'NVXemHoSo' %}" class="tab-link active">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      Thông Tin Cá Nhân
+    </a>
+    <a href="{% url 'NVXemHoSoHDLD' %}" class="tab-link inactive">
+      <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+        <polyline points="14 2 14 8 20 8"></polyline>
+        <line x1="16" y1="13" x2="8" y2="13"></line>
+        <line x1="16" y1="17" x2="8" y2="17"></line>
+        <polyline points="10 9 9 9 8 9"></polyline>
+      </svg>
+      Hợp Đồng Lao Động
+    </a>
+  </div>
+
+  <!-- Profile Card -->
+  <div class="profile-card">
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <img src="{{ nhan_vien.anh_ca_nhan.url }}" alt="Ảnh cá nhân" class="profile-avatar">
+
+      <div class="profile-info">
+        <h2 class="profile-name">{{ nhan_vien.ten_nv }}</h2>
+        <p class="profile-position">{{ nhan_vien.vi_tri_cong_viec }} - {{ nhan_vien.chuc_vu }}</p>
+        <p class="profile-department">{{ nhan_vien.to_phong_ban }}</p>
+      </div>
+
+      <div class="profile-actions">
+        <button class="action-button" title="In hồ sơ" onclick="window.print()">
+          <svg class="action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Rest of the template remains unchanged -->
+    <!-- Profile Content -->
+    <div class="profile-content">
+      <!-- Personal Information Section -->
+      <div class="profile-section">
+        <h3 class="section-title">
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          Thông Tin Cá Nhân
+        </h3>
+
+        <div class="profile-grid">
+          <div class="profile-field">
+            <div class="field-label">Họ và tên</div>
+            <div class="field-value">{{ nhan_vien.ten_nv }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Giới tính</div>
+            <div class="field-value">{{ nhan_vien.get_gioi_tinh_display }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Ngày sinh</div>
+            <div class="field-value">{{ nhan_vien.ngay_sinh }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Số điện thoại</div>
+            <div class="field-value">{{ nhan_vien.so_dien_thoai }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Email</div>
+            <div class="field-value">{{ nhan_vien.email }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Số CCCD</div>
+            <div class="field-value">{{ nhan_vien.so_cccd }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Ngày cấp</div>
+            <div class="field-value">{{ nhan_vien.ngay_cap }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Nơi cấp</div>
+            <div class="field-value">{{ nhan_vien.noi_cap }}</div>
+          </div>
+
+          <div class="profile-field" style="grid-column: 1 / -1;">
+            <div class="field-label">Địa chỉ tạm trú</div>
+            <div class="field-value">{{ nhan_vien.dia_chi_tam_tru }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Professional Information Section -->
+      <div class="profile-section">
+        <h3 class="section-title">
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+          </svg>
+          Thông Tin Công Việc
+        </h3>
+
+        <div class="profile-grid">
+          <div class="profile-field">
+            <div class="field-label">Vị trí làm việc</div>
+            <div class="field-value">{{ nhan_vien.vi_tri_cong_viec }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Chức vụ</div>
+            <div class="field-value">{{ nhan_vien.chuc_vu }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Tổ (Phòng ban)</div>
+            <div class="field-value">{{ nhan_vien.to_phong_ban }}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Education Information Section -->
+      <div class="profile-section">
+        <h3 class="section-title">
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+          </svg>
+          Thông Tin Học Vấn
+        </h3>
+
+        <div class="profile-grid">
+          <div class="profile-field">
+            <div class="field-label">Trình độ học vấn</div>
+            <div class="field-value">{{ nhan_vien.trinh_do_hoc_van }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Năm tốt nghiệp</div>
+            <div class="field-value">{{ nhan_vien.nam_tn }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Chuyên ngành</div>
+            <div class="field-value">{{ nhan_vien.chuyen_nganh }}</div>
+          </div>
+
+          <div class="profile-field">
+            <div class="field-label">Nơi đào tạo</div>
+            <div class="field-value">{{ nhan_vien.noi_dao_tao }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add this CSS if not already in your NV_hosochitiet.css file -->
+<style>
+  .profile-avatar-placeholder {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background-color: #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .profile-avatar-placeholder svg {
+    width: 60px;
+    height: 60px;
+    color: #999;
+  }
+</style>
+
+<link rel="stylesheet" href="{% static 'css/NV_hosochitiet.css' %}">
+{% endblock %}
